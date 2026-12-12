@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{ site }}</title><meta name="robots" content="noindex"><meta name="csrf" content="{{ csrf }}"><meta name="theme-color" content="#000000">
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="/static/fonts/space-grotesk-variable.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/app.css"></head>
+<body class="authpage" data-mode="{{ mode }}" data-providers="{{ providers|join(',') }}">
+<main class="authwrap">
+  <section class="authcard" aria-labelledby="title">
+    <div class="formcol">
+      <a class="authbrand" href="/"><img class="mark" src="/static/img/logo.svg" alt="" width="26" height="19"><span>{{ site }}</span></a>
+      <h1 id="title"></h1><p class="authsub" id="sub"></p>
+      <div id="msg" class="msg" hidden role="alert"></div>
+      <form id="f" novalidate autocomplete="on"></form>
+      <div id="oauth"></div><div id="links" class="links"></div>
+    </div>
+    <aside class="catcol" aria-hidden="true">
+      <canvas id="cat"></canvas>
+      <p class="catcap"><span class="eq"><i></i><i></i><i></i><i></i></span>{{ site }} · listening room</p>
+    </aside>
+  </section>
+</main>
+<script src="/static/js/auth.js" type="module"></script></body></html>

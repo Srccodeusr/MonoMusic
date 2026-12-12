@@ -1,210 +1,43 @@
-# Groove — Discord Music & Utility Bot
+# MonoMusic — Python full-stack music web player
 
-> **Originally developed by [not.blaxe](https://discord.com/users/689047015665172569)**
-> This project was leaked by a friend of the developer. Following the leak, **AeroX Development** has open-sourced it with the consent of the original developer.
->
-> **AeroX Development:** [discord.gg/aerox](https://discord.gg/aerox)
+Backend: Python 3.11+ / Flask + gunicorn. Frontend: vanilla ES modules (no build step, no Node anywhere).
+Data: SQLite (WAL) behind `ym/db.py`; cache + rate limits in memory, or Redis when `REDIS_URL` is set.
 
----
+## Run (one command)
+    python start.py
 
-## Overview
+That single file installs missing packages, creates `.env` with a fresh 256-bit `APP_MASTER_KEY` (never overwrites an existing one),
+creates the database, creates the first admin (prints the email, password and 2FA key **once**), prints your secret admin URL,
+and starts gunicorn. Safe to run again at any time. Options: `--check` (setup only) and `--dev` (single-process dev server).
+Optional env vars: `PUBLIC_BASE_URL`, `PORT`/`SERVER_PORT`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `WORKERS`, `REDIS_URL`.
+Pterodactyl: use a Python egg and set the startup command to `python start.py` (it reads the allocated port automatically).
+BACK UP `.env` (the key) and `data/`: without the key, encrypted data cannot be read.
 
-Groove is a feature-rich Discord bot built with discord.js v14, centered around high-quality music playback via Lavalink (Kazagumo/Shoukaku). It also includes moderation, automod, invite tracking, giveaways, and server utilities. Uses hybrid sharding for scalability and SQLite for persistent storage.
+**Where the songs come from:** by default the app uses Deezer's free public API for search, artists, albums and covers. It needs no
+key, so nothing to set up and no Spotify 403. Deezer gives 30-second previews, which play automatically. For full-length songs, add
+a YouTube Data API key in the admin panel (or let users link Spotify Premium). To use Spotify as the catalog instead, set
+"Song source" to `spotify` under Music catalog and fill in the Spotify keys. Use the "Test music catalog connection" button to check.
 
----
+Open the admin URL, sign in (password + authenticator code), then fill in Spotify, YouTube, OAuth (Google/GitHub/Discord),
+Stripe and SMTP under **Settings**. All values are AES-256-GCM encrypted in the database; secrets are write-only in the UI.
+OAuth redirect URIs to register: `https://YOUR_DOMAIN/auth/<google|github|discord|spotify>/callback`.
+Stripe webhook: `https://YOUR_DOMAIN/api/billing/webhook` (event `payment_intent.succeeded`).
 
-## Features
+## Admin login
+Default admin: `admin@monomusic.local` (password set in `start.py`, override with `ADMIN_EMAIL` / `ADMIN_PASSWORD`). The first run prints a 2FA key once;
+add it to an authenticator app. Lost it? `python start.py --reset-admin` re-applies the credentials and prints a new key. Change the default password after the first login.
 
-- **Music** — Play from YouTube Music, Spotify, Apple Music, Deezer, and more. Full queue controls, filters, autoplay, lyrics, liked songs, 24/7 mode, now-playing cards
-- **Moderation** — Ban, kick, mute, purge, lock/hide channels, nuke, snipe, role management
-- **Automod** — Anti-link, anti-spam, anti-mention, anti-caps, anti-emoji, anti-NSFW with heat-based punishments
-- **Invite Tracking** — Full invite tracking, leaderboard, fake/rejoin detection, invite logs
-- **Giveaways** — Start, end, and reroll giveaways
-- **User Profiles** — Bio, badges, friends, marry, rank system, profile cards
-- **Information & Utility** — User/server info, avatar, audit logs, timers, and more
-- **Owner Tools** — Blacklist, no-prefix access, server list, reload, restart, backup
+## Security design
+- Master key (64 hex) -> separate sub-keys. Emails, settings, tokens, payment refs encrypted with AES-256-GCM; AAD binds each value to its row. Email lookup uses a keyed blind index.
+- Passwords: scrypt (N=2^15) + per-user salt + server pepper, breach check (HIBP k-anonymity, `HIBP_CHECK=1`), entropy/pattern policy, progressive account lockout, constant-time compare, dummy hash for unknown emails.
+- Sessions: random opaque token (only its hash is stored), HttpOnly + SameSite + `__Host-` cookie, UA-bound, idle + absolute expiry, rotated on login, all revoked on password reset.
+- CSRF token + Origin check on every state-changing request. Strict CSP (no inline script/style), HSTS, no-sniff, frame-ancestors none, Referrer-Policy no-referrer.
+- Every library/playlist query is scoped to the session user; ids are random 128-bit; URL tampering returns 404.
+- Rate limits: global, per route, per account; scanners hitting missing pages are auto-blocked. Host-header allowlist.
+- Admin: secret path (random on first start or `ADMIN_PATH`), 404 for everyone else, role + password + TOTP, 30-minute step-up session, optional IP allowlist, audit log.
+- Payments: the phone's wallet sheet (Google Pay / Apple Pay via Stripe) confirms on the device; card data never reaches this server. Price comes from the DB, the webhook signature is verified, grants are idempotent.
+- Nothing sensitive in git: `.env`, `data/`, keys are git-ignored; there are no keys in the code.
 
----
-
-## Prerequisites
-
-- Node.js v18+
-- A running Lavalink server (v4 recommended)
-- Discord bot token with intents: `GUILDS`, `GUILD_MEMBERS`, `GUILD_MESSAGES`, `GUILD_VOICE_STATES`, `MESSAGE_CONTENT`, `GUILD_INVITES`, `GUILD_MESSAGE_REACTIONS`
-
----
-
-## Installation
-
-```bash
-git clone https://github.com/AeroXDevelopment/groove.git
-cd groove
-npm install
-```
-
----
-
-## Configuration
-
-Create `src/config.json`:
-
-```json
-{
-  "token": "YOUR_BOT_TOKEN",
-  "prefix": "!",
-  "ownerID": ["YOUR_USER_ID"],
-  "color": "#HEX_COLOR",
-  "nodes": [
-    {
-      "name": "Main",
-      "url": "localhost:2333",
-      "auth": "yourlavalinksecret",
-      "secure": false
-    }
-  ],
-  "spotify": {
-    "clientId": "YOUR_SPOTIFY_CLIENT_ID",
-    "clientSecret": "YOUR_SPOTIFY_CLIENT_SECRET"
-  }
-}
-```
-
----
-
-## Commands
-
-### Music
-| Command | Description |
-|---|---|
-| `play` | Play a track or playlist |
-| `pause` / `resume` | Pause or resume playback |
-| `skip` / `forceskip` | Skip the current track |
-| `skipto` | Skip to a queue position |
-| `previous` | Play the previous track |
-| `stop` | Stop and clear the queue |
-| `queue` | Show the queue |
-| `nowplaying` | Show the current track |
-| `volume` | Set playback volume |
-| `loop` | Toggle loop mode |
-| `shuffle` | Shuffle the queue |
-| `seek` / `rewind` / `forward` | Seek controls |
-| `speed` | Set playback speed |
-| `remove` / `clearqueue` / `move` | Queue management |
-| `lyrics` | Fetch song lyrics |
-| `search` | Search interactively |
-| `grab` | Send track info to DMs |
-| `replay` | Restart current track |
-| `sleep` | Set a sleep timer |
-| `autoplay` | Toggle autoplay |
-| `artistradio` | Start an artist radio |
-| `similar` / `mood` | Discover related tracks |
-| `history` | Recently played tracks |
-| `join` / `leave` | Join or leave voice |
-| `filter` | Apply audio filters |
-| `forcefix` | Fix a broken player |
-
-### Liked Songs
-| Command | Description |
-|---|---|
-| `like` / `unlike` | Like or unlike the current track |
-| `likeall` | Like everything in the queue |
-| `showliked` | View your liked songs |
-| `playliked` | Play your liked songs |
-
-### Moderation
-| Command | Description |
-|---|---|
-| `ban` / `unban` | Ban or unban a user |
-| `kick` | Kick a user |
-| `mute` / `unmute` | Mute or unmute a user |
-| `purge` | Bulk delete messages |
-| `snipe` | View last deleted message |
-| `lock` / `unlock` / `lockall` / `unlockall` | Lock channels |
-| `hide` / `unhide` / `hideall` / `unhideall` | Hide channels |
-| `nuke` | Recreate a channel |
-| `rename` | Rename a channel |
-| `role` | Add or remove a role |
-
-### Configuration
-| Command | Description |
-|---|---|
-| `setprefix` | Change server prefix |
-| `ignore` | Toggle ignored channels |
-| `247` | Toggle 24/7 mode |
-| `source` | Set default music source |
-| `automod` | Configure automod |
-
-### Invite Tracking
-| Command | Description |
-|---|---|
-| `invites` | Check your invites |
-| `invited` | Who invited a user |
-| `inviter` | Who a user has invited |
-| `invitecodes` | Your active invite codes |
-| `leaderboard` | Invite leaderboard |
-| `invitetracking` | Enable/disable tracking |
-| `clearinvites` / `resetmyinvites` | Reset invites |
-
-### Giveaways
-| Command | Description |
-|---|---|
-| `gstart` | Start a giveaway |
-| `greroll` | Reroll winners |
-| `gend` | End a giveaway early |
-
-### Information
-| Command | Description |
-|---|---|
-| `userinfo` / `serverinfo` | User or server info |
-| `avatar` / `banner` | Avatars and banners |
-| `roleinfo` / `channelinfo` | Role or channel info |
-| `membercount` / `boostcount` | Server counts |
-| `audit` | Recent audit log entries |
-| `presence` | User's current activity |
-| `firstmsg` | First message in a channel |
-| `checkvanity` | Check a vanity URL |
-
-### Utility
-| Command | Description |
-|---|---|
-| `help` | Command list |
-| `ping` | Bot latency |
-| `stats` / `uptime` | Bot stats |
-| `bio` / `profile` | User bio and profile card |
-| `invite` / `support` | Bot links |
-| `timer` | Set a reminder |
-
-### Owner
-| Command | Description |
-|---|---|
-| `blacklist` | Blacklist a user |
-| `nopaccess` | Grant no-prefix access |
-| `serverlist` / `leaveserver` | Server management |
-| `reload` / `restart` | Reload or restart the bot |
-| `node` / `team` | Node and team info |
-| `backup` / `badge` / `branding` | Misc owner tools |
-
----
-
-## Running
-
-```bash
-# Production
-npm start
-
-# Development
-npm run dev
-```
-
----
-
-## Credits
-
-| | |
-|---|---|
-| Original Developer | [not.blaxe](https://discord.com/users/689047015665172569) |
-| Open Sourced By | [AeroX Development](https://discord.gg/aerox) |
-
-This project was originally private and was leaked by a friend of the developer. AeroX Development has open-sourced it with the full consent of not.blaxe.
-
-**Join us:** [discord.gg/aerox](https://discord.gg/aerox)
+## Tests
+    python -m unittest tests.test_security -v      # 12 security tests
+    python tests/ui_check.py                       # headless-browser walk-through with a fake catalog (needs playwright)

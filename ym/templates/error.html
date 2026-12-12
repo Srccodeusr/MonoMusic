@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{% set labels = {400: "Bad request", 401: "Please sign in", 403: "Forbidden", 404: "Page not found", 405: "Method not allowed", 413: "Request too large", 429: "Too many requests", 500: "Server error"} %}
+<title>{{ code }} · {{ labels.get(code, "Error") }}</title><meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="/static/fonts/space-grotesk-variable.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/app.css"></head>
+<body class="errpage">
+<div class="err-scene" aria-hidden="true">
+  <div class="moon"></div>
+  <div class="fog f1"></div><div class="fog f2"></div>
+  <svg class="ground" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <defs><linearGradient id="abyss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient></defs>
+    <rect x="0" y="640" width="1600" height="260" fill="url(#abyss)"/>
+    <path class="rock" d="M0 900 L0 639 L10 636 L21 637 L31 638 L41 644 L51 645 L62 642 L72 642 L82 644 L93 651 L103 652 L113 648 L123 647 L134 652 L144 655 L154 649 L165 650 L175 646 L185 646 L195 645 L206 645 L216 647 L226 648 L237 646 L247 648 L257 652 L267 646 L278 647 L288 645 L298 660 L309 688 L319 727 L329 771 L339 817 L350 865 L354 900 L0 900 Z"/>
+    <path class="rock" d="M1600 900 L1600 590 L1589 587 L1579 594 L1568 589 L1558 585 L1547 583 L1536 587 L1526 587 L1515 585 L1505 581 L1494 585 L1483 583 L1473 579 L1462 583 L1452 580 L1441 579 L1430 581 L1420 580 L1409 581 L1398 587 L1388 587 L1377 584 L1367 578 L1356 579 L1345 579 L1335 581 L1324 588 L1314 609 L1303 633 L1292 663 L1282 696 L1271 730 L1261 768 L1250 813 L1244 858 L1252 900 Z"/>
+    <path class="grass" d="M1340 582 Q1341 563 1343 552 M1346 581 Q1349 555 1354 539 M1351 581 Q1353 562 1355 552 M1357 581 Q1359 563 1363 552 M1363 580 Q1365 564 1369 555 M1368 581 Q1370 560 1372 548 M1374 584 Q1373 563 1371 550 M1380 587 Q1376 566 1372 554 M1385 588 Q1386 576 1386 569 M1391 589 Q1393 569 1397 557 M1397 589 Q1397 577 1398 571 M1402 587 Q1403 566 1404 554 M1408 583 Q1408 559 1408 544 M1414 583 Q1414 561 1414 548 M1419 582 Q1418 559 1415 546 M1425 582 Q1426 561 1428 548 M1431 583 Q1434 568 1439 559 M1436 582 Q1440 557 1445 541 M1442 581 Q1442 564 1441 554 M1448 582 Q1444 565 1440 556 M1453 583 Q1452 571 1449 564 M1459 584 Q1457 557 1453 540 M1465 584 Q1463 560 1460 545 M1470 582 Q1468 569 1465 562 M1476 582 Q1476 558 1476 544 M1482 584 Q1481 563 1481 550 M1487 586 Q1487 569 1487 559 M1493 587 Q1491 559 1488 541 M1499 585 Q1497 561 1494 545 M1504 584 Q1503 568 1501 560 M1510 585 Q1513 572 1518 564 M1516 587 Q1513 569 1510 558 M1521 588 Q1518 576 1513 570 M1527 589 Q1526 574 1526 565 M1533 589 Q1536 567 1541 553 M1538 589 Q1536 561 1534 544 M1544 586 Q1547 564 1552 550 M1550 586 Q1552 572 1556 565 M1555 587 Q1557 568 1560 557 M1561 589 Q1562 571 1563 561 M1567 591 Q1564 570 1560 558 M1572 593 Q1575 568 1578 552 M1578 595 Q1577 575 1576 563 M1584 593 Q1583 564 1581 546 M1589 589 Q1589 562 1588 545 M1595 591 Q1594 572 1593 562"/>
+    <g class="cat" transform="translate(205 528)">
+      <path d="M26 112 C10 96 12 66 30 54 C27 46 28 38 32 30 L30 8 L44 20 C48 19 52 19 56 20 L70 8 L68 30 C72 38 73 46 70 54 C88 66 90 96 76 112 Z"/>
+      <path class="tail" d="M74 110 C106 112 112 84 98 68 C104 86 98 98 74 100 Z"/>
+      <circle class="glint" cx="60" cy="33" r="2.4"/>
+    </g>
+  </svg>
+  <i class="mote m1"></i><i class="mote m2"></i><i class="mote m3"></i><i class="mote m4"></i><i class="mote m5"></i><i class="mote m6"></i>
+</div>
+<main class="err-stage">
+  <div class="rig" role="img" aria-label="Error {{ code }}">
+    <svg class="limb" viewBox="0 0 1300 90" preserveAspectRatio="none" focusable="false" aria-hidden="true">
+      <path d="M1300 4 C1180 14 1060 24 930 30 C800 36 640 38 500 40 C400 41 300 43 210 47 C160 49 110 55 70 66 L64 62 C108 50 158 44 208 42 C300 38 400 35 500 33 C640 31 800 28 930 22 C1060 16 1180 6 1300 -6 Z"/>
+      <path d="M930 30 C960 52 1000 66 1050 72 L1052 69 C1004 62 966 48 940 28 Z"/><path d="M500 40 C470 58 430 70 380 78 L379 75 C426 66 462 56 488 38 Z"/>
+      <path d="M210 47 C186 34 160 28 128 26 L129 29 C160 32 184 38 206 50 Z"/><path d="M1130 14 C1150 30 1180 40 1220 44 L1221 41 C1182 36 1154 26 1136 10 Z"/>
+      <circle cx="1046" cy="34" r="3"/><circle cx="698" cy="38" r="3"/><circle cx="352" cy="42" r="3"/>
+    </svg>
+    {% for ch in code|string %}<span class="d" data-i="{{ loop.index0 }}"><b>{{ ch }}</b></span>{% endfor %}
+  </div>
+  <p class="eyebrow">Error {{ code }}</p>
+  <h1>{{ labels.get(code, "Something went wrong") }}</h1>
+  <p class="lead">{{ msg }}. {% if code == 404 %}The link may be broken, or the page may have moved.{% elif code in (401, 403) %}You may need to sign in, or you don't have access to this page.{% else %}Please try again in a moment.{% endif %}</p>
+  <div class="errbtns"><a class="pill" href="/">Back to {{ site|default("MonoMusic") }}</a><button class="pill dark" type="button" id="back">Go back</button></div>
+</main>
+<script src="/static/js/err.js"></script>
+</body></html>

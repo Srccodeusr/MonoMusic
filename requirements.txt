@@ -1,0 +1,6 @@
+Flask>=3.0
+cryptography>=42
+requests>=2.31
+gunicorn>=22
+# optional, only when REDIS_URL is set:
+# redis>=5

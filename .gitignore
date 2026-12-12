@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.db-wal
+*.db-shm
+*.key
+admin_path
+__pycache__/
+*.pyc
+.venv/
